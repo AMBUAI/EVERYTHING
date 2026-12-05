@@ -73,6 +73,10 @@ const Suite68 = lazy(() => import('./suite68-construction-civil'));
 const Suite69 = lazy(() => import('./suite69-aviation-maritime'));
 const Suite70 = lazy(() => import('./suite70-healthcare-admin'));
 const Suite71 = lazy(() => import('./suite71-it-service-desk'));
+const Suite72 = lazy(() => import('./suite72-ecommerce'));
+const Suite73 = lazy(() => import('./suite73-architecture-cad-bim'));
+const Suite74 = lazy(() => import('./suite74-legal-practice'));
+const Suite75 = lazy(() => import('./suite75-pharmacy-ops'));
 
 const SUITE_MAP: Record<string, React.LazyExoticComponent<React.ComponentType<ToolComponentProps>>> = {
   'suite-01': Suite01,
@@ -146,6 +150,10 @@ const SUITE_MAP: Record<string, React.LazyExoticComponent<React.ComponentType<To
   'suite-69': Suite69,
   'suite-70': Suite70,
   'suite-71': Suite71,
+  'suite-72': Suite72,
+  'suite-73': Suite73,
+  'suite-74': Suite74,
+  'suite-75': Suite75,
 };
 
 export const ToolRouter: React.FC<ToolComponentProps> = (props) => {

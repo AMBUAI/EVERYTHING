@@ -17,6 +17,7 @@ import {
   Compass,
   Cpu,
   Database,
+  DraftingCompass,
   Factory,
   FileStack,
   FileText,
@@ -24,6 +25,7 @@ import {
   FolderOpen,
   Gamepad2,
   Gauge,
+  Gavel,
   Gem,
   Globe,
   GraduationCap,
@@ -43,6 +45,7 @@ import {
   Newspaper,
   Palette,
   PawPrint,
+  Pill,
   Plane,
   QrCode,
   Radio,
@@ -53,6 +56,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   ShoppingBag,
+  ShoppingCart,
   Smartphone,
   Stethoscope,
   Store,
@@ -137,6 +141,10 @@ const ICON_MAP: Record<string, React.ComponentType<{className?: string}>> = {
   Plane,
   Stethoscope,
   Server,
+  ShoppingCart,
+  DraftingCompass,
+  Gavel,
+  Pill,
 };
 
 export const SuiteIcon: React.FC<{name: string; className?: string}> = ({

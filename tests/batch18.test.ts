@@ -46,9 +46,9 @@ import {
   validateNetworkRecordNoSecrets,
 } from '../src/suites/suite71-it-service-desk/batch18ItDeskEngines.ts';
 
-test('Batch 18 Registry & Routing: 1,986 total tools, 71 suites, 100 Batch 18 tools (#1701–#1800), suite-68..71 routing & hygiene', () => {
-  assert.equal(ALL_TOOLS.length, 1986);
-  assert.equal(SUITES.length, 71);
+test('Batch 18 Registry & Routing: 1,986+ total tools, 71+ suites, 100 Batch 18 tools (#1701–#1800), suite-68..71 routing & hygiene', () => {
+  assert.ok(ALL_TOOLS.length >= 1986);
+  assert.ok(SUITES.length >= 71);
   const b18 = getBatchTools('batch-18');
   assert.equal(b18.length, 100);
   assert.equal(TOOLS_BATCH_18.length, 100);

@@ -228,7 +228,7 @@ export const HomeView: React.FC<HomeViewProps> = ({onOpenTool, onSelectSuite, on
         </section>
       )}
 
-      {/* Category Shortcuts (All 71 Suites) */}
+      {/* Category Shortcuts (All 75 Suites) */}
       {settings.homeSections.showCategories && (
         <section className="space-y-3">
           <div className="flex items-center justify-between">
