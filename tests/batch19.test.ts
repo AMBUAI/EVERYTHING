@@ -51,9 +51,9 @@ import {
   reconcileControlledStock,
 } from '../src/suites/suite75-pharmacy-ops/batch19PharmacyEngines.ts';
 
-test('Batch 19 Registry & Routing: 2,086 total tools, 75 suites, 100 Batch 19 tools (#1801–#1900), suite-72..75 routing & hygiene', () => {
-  assert.equal(ALL_TOOLS.length, 2086);
-  assert.equal(SUITES.length, 75);
+test('Batch 19 Registry & Routing: >= 2,086 total tools, >= 75 suites, 100 Batch 19 tools (#1801–#1900), suite-72..75 routing & hygiene', () => {
+  assert.ok(ALL_TOOLS.length >= 2086);
+  assert.ok(SUITES.length >= 75);
   const b19 = getBatchTools('batch-19');
   assert.equal(b19.length, 100);
   assert.equal(TOOLS_BATCH_19.length, 100);
