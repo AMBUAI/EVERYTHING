@@ -1,6 +1,6 @@
 {
   "name": "EVERYTHING",
-  "description": "An all-in-one offline-first utility workbench and Android-friendly PWA uniting 83 specialized tool suites across math, conversions, documents, media, security, finance, engineering, and productivity.",
+  "description": "An all-in-one offline-first utility workbench and Android-friendly PWA uniting 91 specialized tool suites across math, conversions, documents, media, security, finance, engineering, and productivity.",
   "requestFramePermissions": [
     "camera",
     "microphone"

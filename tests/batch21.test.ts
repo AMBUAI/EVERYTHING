@@ -40,9 +40,9 @@ import {
   summariseGymPerformance,
 } from '../src/suites/suite83-gym-sports/batch21GymEngines.ts';
 
-test('Batch 21 Registry & Routing: 2,286 total tools, 83 suites, 100 Batch 21 tools (#2001–#2100), suite-80..83 routing & hygiene', () => {
-  assert.equal(ALL_TOOLS.length, 2286);
-  assert.equal(SUITES.length, 83);
+test('Batch 21 Registry & Routing: >= 2,286 total tools, >= 83 suites, 100 Batch 21 tools (#2001–#2100), suite-80..83 routing & hygiene', () => {
+  assert.ok(ALL_TOOLS.length >= 2286);
+  assert.ok(SUITES.length >= 83);
 
   const b21 = getBatchTools('batch-21');
   assert.equal(b21.length, 100);

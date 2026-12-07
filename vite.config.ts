@@ -20,7 +20,7 @@ export default defineConfig(() => {
           id: '/',
           name: 'EVERYTHING — All-in-One Utility Workbench',
           short_name: 'EVERYTHING',
-          description: 'All-in-one offline-first utility application with 83 organized tool suites.',
+          description: 'All-in-one offline-first utility application with 91 organized tool suites.',
           theme_color: '#0F172A',
           background_color: '#0F172A',
           display: 'standalone',

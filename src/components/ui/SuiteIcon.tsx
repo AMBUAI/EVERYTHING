@@ -4,6 +4,8 @@ import {
   ArrowLeftRight,
   BarChart3,
   BookOpen,
+  Bot,
+  BrainCircuit,
   Briefcase,
   Building2,
   Calculator,
@@ -23,6 +25,7 @@ import {
   Factory,
   FileStack,
   FileText,
+  Fish,
   Flame,
   FlaskConical,
   FolderOpen,
@@ -35,6 +38,7 @@ import {
   Hammer,
   HardHat,
   Headphones,
+  Headset,
   HeartHandshake,
   HeartPulse,
   Image as ImageIcon,
@@ -63,6 +67,7 @@ import {
   Shield,
   ShieldAlert,
   ShieldCheck,
+  Shirt,
   ShoppingBag,
   ShoppingCart,
   Smartphone,
@@ -78,6 +83,7 @@ import {
   Video,
   Wallet,
   Wifi,
+  Wrench,
   Zap,
 } from 'lucide-react';
 
@@ -161,6 +167,12 @@ const ICON_MAP: Record<string, React.ComponentType<{className?: string}>> = {
   Library,
   Scissors,
   Dumbbell,
+  Headset,
+  BrainCircuit,
+  Bot,
+  Wrench,
+  Fish,
+  Shirt,
 };
 
 export const SuiteIcon: React.FC<{name: string; className?: string}> = ({

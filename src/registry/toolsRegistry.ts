@@ -21,6 +21,8 @@ import {TOOLS_BATCH_18} from './toolsBatch18';
 import {TOOLS_BATCH_19} from './toolsBatch19';
 import {TOOLS_BATCH_20} from './toolsBatch20';
 import {TOOLS_BATCH_21} from './toolsBatch21';
+import {TOOLS_BATCH_22} from './toolsBatch22';
+import {TOOLS_BATCH_23} from './toolsBatch23';
 import {TOOLS_PART_1} from './toolsPart1';
 import {TOOLS_PART_2} from './toolsPart2';
 import {TOOLS_PART_3} from './toolsPart3';
@@ -48,6 +50,8 @@ export const ALL_TOOLS: ToolDefinition[] = [
   ...TOOLS_BATCH_19,
   ...TOOLS_BATCH_20,
   ...TOOLS_BATCH_21,
+  ...TOOLS_BATCH_22,
+  ...TOOLS_BATCH_23,
   ...TOOLS_PART_2,
   ...TOOLS_PART_3,
 ];
