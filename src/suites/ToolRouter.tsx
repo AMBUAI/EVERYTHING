@@ -1,5 +1,5 @@
 import React, {Suspense, lazy, useCallback, useEffect, useState} from 'react';
-import {ToolResetContext} from '../components/ui/ToolShell';
+import {ToolResetContext, ToolShell} from '../components/ui/ToolShell';
 import type {ToolComponentProps} from '../utils/toolHelpers';
 
 const Suite01 = lazy(() => import('./suite01-conversion'));
@@ -93,6 +93,10 @@ const Suite88 = lazy(() => import('./suite88-field-service'));
 const Suite89 = lazy(() => import('./suite89-government-admin'));
 const Suite90 = lazy(() => import('./suite90-fisheries-aquaculture'));
 const Suite91 = lazy(() => import('./suite91-textile-garment'));
+const Suite92 = lazy(() => import('./suite92-entertainment-recommendations'));
+const Suite93 = lazy(() => import('./suite93-human-anatomy'));
+const Suite94 = lazy(() => import('./suite94-arms-military-history'));
+const Suite95 = lazy(() => import('./suite95-geography-atlas'));
 
 const SUITE_MAP: Record<string, React.LazyExoticComponent<React.ComponentType<ToolComponentProps>>> = {
   'suite-01': Suite01,
@@ -186,6 +190,10 @@ const SUITE_MAP: Record<string, React.LazyExoticComponent<React.ComponentType<To
   'suite-89': Suite89,
   'suite-90': Suite90,
   'suite-91': Suite91,
+  'suite-92': Suite92,
+  'suite-93': Suite93,
+  'suite-94': Suite94,
+  'suite-95': Suite95,
 };
 
 export const ToolRouter: React.FC<ToolComponentProps> = (props) => {
@@ -200,17 +208,30 @@ export const ToolRouter: React.FC<ToolComponentProps> = (props) => {
     setResetNonce((n) => n + 1);
   }, []);
 
+  const suiteNum = Number(props.tool.suiteId.replace('suite-', ''));
+  const needsOuterShell = Number.isFinite(suiteNum) && suiteNum >= 72;
+
+  const content = (
+    <Suspense
+      fallback={
+        <div className="max-w-5xl mx-auto p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs text-slate-500">
+          Loading {props.tool.name}...
+        </div>
+      }
+    >
+      <SuiteComponent key={`${props.tool.id}-${resetNonce}`} {...props} />
+    </Suspense>
+  );
+
   return (
     <ToolResetContext.Provider value={triggerReset}>
-      <Suspense
-        fallback={
-          <div className="max-w-5xl mx-auto p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs text-slate-500">
-            Loading {props.tool.name}...
-          </div>
-        }
-      >
-        <SuiteComponent key={`${props.tool.id}-${resetNonce}`} {...props} />
-      </Suspense>
+      {needsOuterShell ? (
+        <ToolShell tool={props.tool} onBack={props.onBack} onSelectSuite={props.onSelectSuite}>
+          {content}
+        </ToolShell>
+      ) : (
+        content
+      )}
     </ToolResetContext.Provider>
   );
 };

@@ -1,67 +1,15 @@
 import express from 'express';
-import dns from 'node:dns/promises';
 import http from 'node:http';
-import net from 'node:net';
 import path from 'node:path';
 import tls from 'node:tls';
 import {fileURLToPath} from 'node:url';
 import {createServer as createViteServer} from 'vite';
+import {validatePublicUrl} from './serverNetworkGuard.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT) || 3000;
-
-function isPrivateIp(ip: string): boolean {
-  if (net.isIPv4(ip)) {
-    const parts = ip.split('.').map(Number);
-    if (parts[0] === 10) return true;
-    if (parts[0] === 127) return true;
-    if (parts[0] === 0) return true;
-    if (parts[0] === 169 && parts[1] === 254) return true;
-    if (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31) return true;
-    if (parts[0] === 192 && parts[1] === 168) return true;
-    if (parts[0] === 100 && parts[1] >= 64 && parts[1] <= 127) return true;
-    return false;
-  }
-  if (net.isIPv6(ip)) {
-    const lower = ip.toLowerCase();
-    return (
-      lower === '::1' ||
-      lower === '::' ||
-      lower.startsWith('fe80:') ||
-      lower.startsWith('fc') ||
-      lower.startsWith('fd') ||
-      lower.startsWith('::ffff:127.') ||
-      lower.startsWith('::ffff:10.') ||
-      lower.startsWith('::ffff:192.168.') ||
-      lower.startsWith('::ffff:169.254.')
-    );
-  }
-  return true;
-}
-
-async function validatePublicUrl(rawUrl: string): Promise<URL> {
-  const parsed = new URL(rawUrl);
-  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-    throw new Error('Only HTTP and HTTPS protocols are permitted.');
-  }
-  const hostname = parsed.hostname.toLowerCase();
-  if (!hostname || hostname === 'localhost' || hostname.endsWith('.local') || hostname.endsWith('.internal')) {
-    throw new Error('Local or internal hostnames are not permitted.');
-  }
-  if (net.isIP(hostname)) {
-    if (isPrivateIp(hostname)) {
-      throw new Error('Private IP addresses are not permitted.');
-    }
-    return parsed;
-  }
-  const records = await dns.lookup(hostname, {all: true});
-  if (!records.length || records.some((r) => isPrivateIp(r.address))) {
-    throw new Error('Target resolves to a private or unreachable network address.');
-  }
-  return parsed;
-}
 
 async function startServer() {
   const app = express();
@@ -116,7 +64,7 @@ async function startServer() {
       const timer = setTimeout(() => controller.abort(), 8000);
 
       const hops: Array<{url: string; status: number; location?: string}> = [];
-      let currentUrl = target.toString();
+      let currentUrl = target.url.toString();
       let finalRes: Response | null = null;
       const started = performance.now();
 
@@ -183,8 +131,10 @@ async function startServer() {
         .trim()
         .replace(/^https?:\/\//i, '')
         .split('/')[0]
-        .split(':')[0];
-      await validatePublicUrl(`https://${cleanHost}`);
+        .replace(/^(\[[^\]]+\]):\d+$/, '$1')
+        .replace(/^([^[\]]+):\d+$/, '$1');
+      const target = await validatePublicUrl(`https://${cleanHost}`);
+      const connectHost = target.resolvedIps[0];
       const numericPort = Number(port) || 443;
       if (numericPort < 1 || numericPort > 65535) {
         res.status(400).json({error: 'Port must be between 1 and 65535.'});
@@ -193,7 +143,7 @@ async function startServer() {
 
       const certInfo = await new Promise<Record<string, unknown>>((resolve, reject) => {
         const socket = tls.connect(
-          {host: cleanHost, port: numericPort, servername: cleanHost, rejectUnauthorized: false},
+          {host: connectHost, port: numericPort, servername: target.hostname, rejectUnauthorized: false},
           () => {
             const cert = socket.getPeerCertificate(false);
             const authorized = socket.authorized;
@@ -236,29 +186,36 @@ async function startServer() {
 
   if (process.env.NODE_ENV !== 'production') {
     const disableHmr = process.env.DISABLE_HMR === 'true';
-    const vite = await createViteServer({
+    const vitePromise = createViteServer({
       server: {
         middlewareMode: true,
         ...(disableHmr ? {hmr: false, ws: false} : {ws: {server: httpServer}}),
       },
       appType: 'spa',
     });
-    if (disableHmr) {
-      app.get('/@vite/client', async (_req, res, next) => {
-        try {
+    vitePromise.catch((err) => {
+      console.error('Failed to initialize Vite dev middleware:', err);
+    });
+
+    app.use(async (req, res, next) => {
+      try {
+        const vite = await vitePromise;
+        if (disableHmr && req.path === '/@vite/client') {
           const result = await vite.transformRequest('/@vite/client');
-          if (!result) return next();
-          const code = result.code.replace(
-            'transport.connect(createHMRHandler(handleMessage));',
-            '/* HMR disabled */'
-          );
-          res.type('application/javascript').send(code);
-        } catch (err) {
-          next(err);
+          if (result) {
+            const code = result.code.replace(
+              'transport.connect(createHMRHandler(handleMessage));',
+              '/* HMR disabled */'
+            );
+            res.type('application/javascript').send(code);
+            return;
+          }
         }
-      });
-    }
-    app.use(vite.middlewares);
+        vite.middlewares(req, res, next);
+      } catch (err) {
+        next(err);
+      }
+    });
   } else {
     const distPath = path.resolve(__dirname, 'dist');
     app.use(express.static(distPath));

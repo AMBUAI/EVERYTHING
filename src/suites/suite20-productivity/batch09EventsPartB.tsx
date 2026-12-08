@@ -1039,24 +1039,30 @@ const PersonalContactDirectoryTool: React.FC<ToolComponentProps> = ({tool, onBac
         count++;
       }
     } else if (f.name.toLowerCase().endsWith('.json')) {
-      const parsed = JSON.parse(text);
-      if (Array.isArray(parsed)) {
-        for (const item of parsed) {
-          if (!item?.name) continue;
-          await dbPut('contacts', {
-            id: genEventId('pct'),
-            kind: 'b9_personal_contact',
-            name: String(item.name),
-            organisation: String(item.organisation || ''),
-            phone: String(item.phone || ''),
-            email: String(item.email || ''),
-            address: String(item.address || ''),
-            category: String(item.category || 'Personal'),
-            tags: String(item.tags || ''),
-            notes: String(item.notes || ''),
-          } satisfies PersonalContactRec);
-          count++;
+      try {
+        const parsed = JSON.parse(text);
+        if (Array.isArray(parsed)) {
+          for (const item of parsed) {
+            if (!item?.name) continue;
+            await dbPut('contacts', {
+              id: genEventId('pct'),
+              kind: 'b9_personal_contact',
+              name: String(item.name),
+              organisation: String(item.organisation || ''),
+              phone: String(item.phone || ''),
+              email: String(item.email || ''),
+              address: String(item.address || ''),
+              category: String(item.category || 'Personal'),
+              tags: String(item.tags || ''),
+              notes: String(item.notes || ''),
+            } satisfies PersonalContactRec);
+            count++;
+          }
         }
+      } catch {
+        setMsg('Invalid JSON contacts file.');
+        e.target.value = '';
+        return;
       }
     } else {
       const rows = parseCsvRfc4180(text);

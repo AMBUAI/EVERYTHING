@@ -1231,6 +1231,14 @@ const HttpRequestGeneratorTool: React.FC<ToolComponentProps> = ({tool, onBack, o
     setError('');
     setResp(null);
     try {
+      const trimmedUrl = url.trim();
+      const isRelativeApi = trimmedUrl.startsWith('/') && !trimmedUrl.startsWith('//');
+      if (!isRelativeApi) {
+        const parsedTarget = new URL(trimmedUrl);
+        if (parsedTarget.protocol !== 'http:' && parsedTarget.protocol !== 'https:') {
+          throw new Error('Only http://, https://, or relative / paths are permitted.');
+        }
+      }
       const parsedHeaders = headersJson.trim() ? JSON.parse(headersJson) : {};
       if (!parsedHeaders || typeof parsedHeaders !== 'object' || Array.isArray(parsedHeaders)) {
         throw new Error('Headers must be a JSON object.');
@@ -1238,7 +1246,7 @@ const HttpRequestGeneratorTool: React.FC<ToolComponentProps> = ({tool, onBack, o
       const started = performance.now();
       const init: RequestInit = {method, headers: parsedHeaders as Record<string, string>};
       if (method !== 'GET' && method !== 'DELETE' && bodyText.length > 0) init.body = bodyText;
-      const r = await fetch(url.trim(), init);
+      const r = await fetch(trimmedUrl, init);
       const text = await r.text();
       const hdrs: Array<[string, string]> = [];
       r.headers.forEach((v, k) => hdrs.push([k, v]));
@@ -1321,9 +1329,17 @@ const WebhookTesterTool: React.FC<ToolComponentProps> = ({tool, onBack, onSelect
     setError('');
     setResult(null);
     try {
+      const trimmedEndpoint = endpoint.trim();
+      const isRelativeApi = trimmedEndpoint.startsWith('/') && !trimmedEndpoint.startsWith('//');
+      if (!isRelativeApi) {
+        const parsedTarget = new URL(trimmedEndpoint);
+        if (parsedTarget.protocol !== 'http:' && parsedTarget.protocol !== 'https:') {
+          throw new Error('Only http://, https://, or relative / endpoints are permitted.');
+        }
+      }
       const hdrs = JSON.parse(headersRaw || '{}') as Record<string, string>;
       const t0 = performance.now();
-      const res = await fetch(endpoint.trim(), {
+      const res = await fetch(trimmedEndpoint, {
         method,
         headers: hdrs,
         body: payloadRaw,

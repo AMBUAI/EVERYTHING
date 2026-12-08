@@ -48,9 +48,9 @@ import {
   packRectangularLayout,
 } from '../src/suites/suite91-textile-garment/batch23TextileEngines.ts';
 
-test('Batch 23 Registry & Routing: 2,486 total tools, 91 suites, 100 Batch 23 tools (#2201–#2300), suite-88..91 routing & hygiene', () => {
-  assert.equal(ALL_TOOLS.length, 2486);
-  assert.equal(SUITES.length, 91);
+test('Batch 23 Registry & Routing: >=2,486 total tools, >=91 suites, 100 Batch 23 tools (#2201–#2300), suite-88..91 routing & hygiene', () => {
+  assert.ok(ALL_TOOLS.length >= 2486);
+  assert.ok(SUITES.length >= 91);
 
   const b23 = getBatchTools('batch-23');
   assert.equal(b23.length, 100);

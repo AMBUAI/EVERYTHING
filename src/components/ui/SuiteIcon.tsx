@@ -5,6 +5,7 @@ import {
   BarChart3,
   BookOpen,
   Bot,
+  Brain,
   BrainCircuit,
   Briefcase,
   Building2,
@@ -12,6 +13,7 @@ import {
   CalendarCheck,
   Camera,
   CheckSquare,
+  Clapperboard,
   Clock,
   Cloud,
   CloudSun,
@@ -47,6 +49,7 @@ import {
   Library,
   ListChecks,
   Luggage,
+  Map as MapIcon,
   MapPin,
   Microscope,
   Monitor,
@@ -62,6 +65,7 @@ import {
   Radio,
   Scale,
   Scissors,
+  ScrollText,
   Server,
   Settings,
   Shield,
@@ -173,6 +177,10 @@ const ICON_MAP: Record<string, React.ComponentType<{className?: string}>> = {
   Wrench,
   Fish,
   Shirt,
+  Clapperboard,
+  Brain,
+  ScrollText,
+  Map: MapIcon,
 };
 
 export const SuiteIcon: React.FC<{name: string; className?: string}> = ({

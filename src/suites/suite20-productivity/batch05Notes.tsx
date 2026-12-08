@@ -2096,8 +2096,16 @@ const DigitalScrapbookTool: React.FC<ToolComponentProps> = ({tool, onBack, onSel
 
   const exportPackage = async () => {
     const zip = new JSZip();
-    const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    const html = `<!DOCTYPE html><html><body><h1>Digital Scrapbook</h1>${pages.map((p) => `<section><h2>${esc(p.title)}</h2><p>${esc(p.note)}</p>${p.imageDataUrl ? `<figure><img src="${p.imageDataUrl}" style="max-width:480px"><figcaption>${esc(p.caption || '')}</figcaption></figure>` : ''}</section>`).join('')}</body></html>`;
+    const esc = (s: string) =>
+      s
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    const isSafeRasterDataUrl = (u?: string) =>
+      typeof u === 'string' && /^data:image\/(png|jpeg|jpg|webp|gif|bmp|avif);base64,/i.test(u);
+    const html = `<!DOCTYPE html><html><body><h1>Digital Scrapbook</h1>${pages.map((p) => `<section><h2>${esc(p.title)}</h2><p>${esc(p.note)}</p>${isSafeRasterDataUrl(p.imageDataUrl) ? `<figure><img src="${esc(p.imageDataUrl || '')}" style="max-width:480px"><figcaption>${esc(p.caption || '')}</figcaption></figure>` : ''}</section>`).join('')}</body></html>`;
     zip.file('scrapbook.html', html);
     zip.file('scrapbook.json', JSON.stringify(pages, null, 2));
     const blob = await zip.generateAsync({type: 'blob'});
