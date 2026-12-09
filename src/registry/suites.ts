@@ -856,4 +856,28 @@ export const SUITES: SuiteDefinition[] = [
     iconName: 'Map',
     subcategories: ['World Geography & Political Geography', 'Physical Geography', 'Climate, Environment & Natural Geography', 'Human, Economic & Regional Geography', 'Geography Learning, Mapping & Research'],
   },
+  {
+    id: 'suite-96',
+    number: 96,
+    name: 'Color Theory, Colour Science & Design',
+    shortName: 'Color Theory & Science',
+    description: 'Interactive colour wheels, harmony studies, additive RGB vs subtractive CMY mixing, CIELAB & ΔE2000 colour science, perception illusions, WCAG/CVD accessibility testing, local image analysis, and colour education.',
+    iconName: 'Palette',
+    subcategories: [
+      'Colour Theory Fundamentals',
+      'Colour Harmony & Composition',
+      'Colour Mixing & Colour Science',
+      'Colour Psychology, Accessibility & Design',
+      'Advanced Colour Analysis & Learning',
+    ],
+  },
+  {
+    id: 'suite-97',
+    number: 97,
+    name: 'Knowledge & Legendary Personalities',
+    shortName: 'Legends',
+    description: 'LEGENDS Universal Legends Encyclopedia: source-backed biographies, categories A–H, typo-tolerant search, historical timeline, profession-aware comparisons, connections, collections, and quizzes.',
+    iconName: 'BookOpen',
+    subcategories: ['Universal Legends Encyclopedia'],
+  },
 ];

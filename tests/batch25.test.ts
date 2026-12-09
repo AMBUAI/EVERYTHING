@@ -23,9 +23,9 @@ import {
 } from '../src/suites/suite95-geography-atlas/batch25GeoData.ts';
 import {projectEquirect} from '../src/suites/suite95-geography-atlas/batch25GeoMaps.tsx';
 
-test('Batch 25 Registry & Routing: 2,686 total tools, 95 suites, 100 Batch 25 tools (#2401–#2500), suite-94..95 routing & code hygiene', () => {
-  assert.equal(ALL_TOOLS.length, 2686);
-  assert.equal(SUITES.length, 95);
+test('Batch 25 Registry & Routing: >= 2,686 total tools, >= 95 suites, 100 Batch 25 tools (#2401–#2500), suite-94..95 routing & code hygiene', () => {
+  assert.ok(ALL_TOOLS.length >= 2686);
+  assert.ok(SUITES.length >= 95);
 
   const b25 = getBatchTools('batch-25');
   assert.equal(b25.length, 100);

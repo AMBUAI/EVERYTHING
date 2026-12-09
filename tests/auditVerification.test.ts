@@ -6,9 +6,9 @@ import {SUITES} from '../src/registry/suites.ts';
 import {ALL_TOOLS, getSuiteById, getToolById} from '../src/registry/toolsRegistry.ts';
 import {isPrivateIp, validatePublicUrl} from '../serverNetworkGuard.ts';
 
-test('Full 95-suite / 2,686-tool registry integrity & suite routing', () => {
-  assert.equal(SUITES.length, 95);
-  assert.equal(ALL_TOOLS.length, 2686);
+test('Full 97-suite / 2,737-tool registry integrity & suite routing', () => {
+  assert.equal(SUITES.length, 97);
+  assert.equal(ALL_TOOLS.length, 2737);
 
   const ids = new Set<string>();
   const batchNums = new Set<string>();
