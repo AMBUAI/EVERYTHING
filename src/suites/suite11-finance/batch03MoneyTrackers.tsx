@@ -1,6 +1,7 @@
 import React, {useEffect, useMemo, useState} from 'react';
-import {Globe, RefreshCw} from 'lucide-react';
+import {Globe, RefreshCw, WifiOff} from 'lucide-react';
 import {ToolShell} from '../../components/ui/ToolShell';
+import {useOnlineStatus} from '../../hooks/useOnlineStatus';
 import {dbGetById, dbPut} from '../../storage/db';
 import {downloadText, type ToolComponentProps} from '../../utils/toolHelpers';
 import {
@@ -24,6 +25,7 @@ const safeCalc = <T,>(fn: () => T): {ok: true; data: T} | {ok: false; error: str
 
 // 293. Currency Converter
 export const B3CurrencyConverterTool: React.FC<ToolComponentProps> = ({tool, onBack, onSelectSuite}) => {
+  const isOnline = useOnlineStatus();
   const codes = Object.keys(OFFLINE_FX_RATES_USD);
   const [amount, setAmount] = useState('100');
   const [from, setFrom] = useState('USD');
@@ -52,6 +54,10 @@ export const B3CurrencyConverterTool: React.FC<ToolComponentProps> = ({tool, onB
 
   const fetchLiveEcb = async () => {
     if (!liveConsent) return;
+    if (!isOnline) {
+      setLiveErr('You are currently offline. Offline reference rates remain active above.');
+      return;
+    }
     if (from === to) { setLiveRate({rate: 1, date: new Date().toISOString().slice(0, 10)}); return; }
     setBusy(true); setLiveErr('');
     try {
@@ -108,8 +114,9 @@ export const B3CurrencyConverterTool: React.FC<ToolComponentProps> = ({tool, onB
             <span>Allow opt-in online lookup to `api.frankfurter.app` (ECB reference rates) for this currency pair.</span>
           </label>
           <div className="flex gap-2">
-            <button type="button" disabled={!liveConsent || busy} onClick={fetchLiveEcb} className="px-4 py-2 rounded-lg bg-blue-600 text-white font-semibold disabled:opacity-40 inline-flex items-center gap-1.5">
-              <Globe className="w-3.5 h-3.5" /> {busy ? 'Fetching...' : 'Fetch Live ECB Rate'}
+            <button type="button" disabled={!liveConsent || busy || !isOnline} onClick={fetchLiveEcb} className="px-4 py-2 rounded-lg bg-blue-600 text-white font-semibold disabled:opacity-40 inline-flex items-center gap-1.5">
+              {isOnline ? <Globe className="w-3.5 h-3.5" /> : <WifiOff className="w-3.5 h-3.5" />}
+              {busy ? 'Fetching...' : isOnline ? 'Fetch Live ECB Rate' : 'Offline Mode'}
             </button>
             <button type="button" onClick={() => { const prev = from; setFrom(to); setTo(prev); }} className="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 font-semibold inline-flex items-center gap-1">
               <RefreshCw className="w-3.5 h-3.5" /> Swap

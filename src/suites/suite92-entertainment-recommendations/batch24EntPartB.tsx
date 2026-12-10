@@ -1,5 +1,6 @@
 import React, {useMemo, useState} from 'react';
-import {Download, Globe, Plus, Trash2} from 'lucide-react';
+import {Download, Globe, Plus, Trash2, WifiOff} from 'lucide-react';
+import {useOnlineStatus} from '../../hooks/useOnlineStatus';
 import {useApp} from '../../storage/settingsContext';
 import {ALL_TOOLS} from '../../registry/toolsRegistry';
 import {buildCsv, todayYmd} from '../../utils/batch14Shared';
@@ -24,6 +25,7 @@ const BOOK_PART_KEYS = new Set([
 ]);
 
 const BookWorkbench: React.FC<ToolComponentProps> = ({tool}) => {
+  const isOnline = useOnlineStatus();
   const key = tool.componentKey;
   const {books} = useMergedCatalogues();
   const {items: savedItems, toggleSaved, setUserRatingForItem} = useSavedEntertainmentLists();
@@ -99,6 +101,10 @@ const BookWorkbench: React.FC<ToolComponentProps> = ({tool}) => {
   const handleOpenLibrarySearch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!olQuery.trim()) return;
+    if (!isOnline) {
+      setOlError('You are currently offline. Internet access is required for Open Library queries.');
+      return;
+    }
     setOlError('');
     setOlLoading(true);
     try {
@@ -258,6 +264,10 @@ const BookWorkbench: React.FC<ToolComponentProps> = ({tool}) => {
 
       {/* Optional Open Library API Live Search */}
       <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3">
+        <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+          <span>Optional online Open Library lookup (zero API key required)</span>
+          <span>{isOnline ? 'Internet required · Online' : 'Internet required · Offline'}</span>
+        </div>
         <form onSubmit={handleOpenLibrarySearch} className="flex flex-col sm:flex-row gap-2.5">
           <input
             type="search"
@@ -268,11 +278,11 @@ const BookWorkbench: React.FC<ToolComponentProps> = ({tool}) => {
           />
           <button
             type="submit"
-            disabled={olLoading}
+            disabled={olLoading || !isOnline}
             className="h-10 px-4 rounded-lg bg-slate-900 dark:bg-blue-600 text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 hover:opacity-90 disabled:opacity-50 whitespace-nowrap"
           >
-            <Globe className="w-3.5 h-3.5" aria-hidden="true" />
-            {olLoading ? 'Searching Open Library...' : 'Search Open Library'}
+            {isOnline ? <Globe className="w-3.5 h-3.5" aria-hidden="true" /> : <WifiOff className="w-3.5 h-3.5" aria-hidden="true" />}
+            {olLoading ? 'Searching Open Library...' : isOnline ? 'Search Open Library' : 'Offline Mode'}
           </button>
         </form>
         {olError && (

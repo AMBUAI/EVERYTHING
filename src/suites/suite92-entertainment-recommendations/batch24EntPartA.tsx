@@ -1,16 +1,17 @@
 import React, {useMemo, useState} from 'react';
-import {Globe, Search} from 'lucide-react';
+import {Globe, Search, WifiOff} from 'lucide-react';
+import {useOnlineStatus} from '../../hooks/useOnlineStatus';
 import {SuiteNotice} from '../../utils/batch16Shared';
 import type {ToolComponentProps} from '../../utils/toolHelpers';
 import {
-  fetchOmdbByTitleLive,
+  fetchWikipediaFilmSummaryLive,
   filterAndExplainMovies,
   filterAndExplainTv,
   findSimilarMovies,
   findSimilarTvShows,
   searchTvMazeLive,
-  type LiveOmdbRatingResult,
   type LiveTvMazeShow,
+  type LiveWikipediaFilmSummary,
 } from './batch24EntEngines';
 import {RecommendationCard, useMergedCatalogues, useSavedEntertainmentLists} from './batch24EntShared';
 
@@ -53,12 +54,13 @@ const MovieWorkbench: React.FC<ToolComponentProps> = ({tool}) => {
   const [anchorMovieId, setAnchorMovieId] = useState<string>(movies[0]?.id || 'mov-12-angry-men');
   const [awardFilter, setAwardFilter] = useState<'all' | 'academy' | 'cannes' | 'bafta' | 'berlin'>('all');
 
-  // Optional live OMDb lookup state for Rating Explorer (#2316) or Plot lookup
-  const [omdbTitle, setOmdbTitle] = useState('Parasite');
-  const [omdbKey, setOmdbKey] = useState('');
-  const [omdbLoading, setOmdbLoading] = useState(false);
-  const [omdbError, setOmdbError] = useState('');
-  const [omdbResult, setOmdbResult] = useState<LiveOmdbRatingResult | null>(null);
+  const isOnline = useOnlineStatus();
+
+  // Optional zero-API-key live Wikipedia film summary lookup (#2316)
+  const [wikiTitle, setWikiTitle] = useState('Parasite (2019 film)');
+  const [wikiLoading, setWikiLoading] = useState(false);
+  const [wikiError, setWikiError] = useState('');
+  const [wikiResult, setWikiResult] = useState<LiveWikipediaFilmSummary | null>(null);
 
   const results = useMemo(() => {
     if (key === 'b24-2311') {
@@ -117,17 +119,21 @@ const MovieWorkbench: React.FC<ToolComponentProps> = ({tool}) => {
     awardFilter,
   ]);
 
-  const handleOmdbFetch = async (e: React.FormEvent) => {
+  const handleWikiFilmFetch = async (e: React.FormEvent) => {
     e.preventDefault();
-    setOmdbError('');
-    setOmdbLoading(true);
+    if (!isOnline) {
+      setWikiError('You are currently offline. Internet connectivity is required for live Wikipedia lookup; verified festival and Academy citations remain accessible below.');
+      return;
+    }
+    setWikiError('');
+    setWikiLoading(true);
     try {
-      const res = await fetchOmdbByTitleLive(omdbTitle, omdbKey);
-      setOmdbResult(res);
+      const res = await fetchWikipediaFilmSummaryLive(wikiTitle, isOnline);
+      setWikiResult(res);
     } catch (err) {
-      setOmdbError(err instanceof Error ? err.message : 'Unable to reach OMDb API.');
+      setWikiError(err instanceof Error ? err.message : 'Unable to reach Wikipedia REST API.');
     } finally {
-      setOmdbLoading(false);
+      setWikiLoading(false);
     }
   };
 
@@ -364,57 +370,60 @@ const MovieWorkbench: React.FC<ToolComponentProps> = ({tool}) => {
         </div>
       </section>
 
-      {/* Live OMDb Rating Lookup exclusively surfaced clearly in Rating Explorer (#2316) */}
+      {/* Zero-API-Key Live Wikipedia Context Lookup (#2316) */}
       {key === 'b24-2316' && (
         <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3">
-          <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
-            <Globe className="w-4 h-4 text-blue-600" aria-hidden="true" />
-            Optional Live Rating Lookup (OMDb API)
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
+              <Globe className="w-4 h-4 text-blue-600" aria-hidden="true" />
+              Optional Online Film Reception &amp; Wikipedia Lookup (Zero API Key)
+            </div>
+            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              {isOnline ? 'Internet required for lookup · Online' : 'Internet required · Offline'}
+            </span>
           </div>
           <p className="text-xs text-slate-600 dark:text-slate-400">
-            Because public numeric ratings change over time and require live API credentials, this tool never fabricates scores offline. Enter an optional OMDb key when online to fetch verified IMDb, Rotten Tomatoes, and Metascore records, or inspect historical awards below.
+            Commercial critic aggregator APIs (IMDb, Rotten Tomatoes, Metacritic) require paid or user-configured API keys and are excluded under EVERYTHING&apos;s zero-API-key architecture. Offline mode shows documented festival and Academy honors below; when online, query public Wikipedia film summaries without an API key.
           </p>
-          <form onSubmit={handleOmdbFetch} className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <form onSubmit={handleWikiFilmFetch} className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <input
               type="text"
-              value={omdbTitle}
-              onChange={(e) => setOmdbTitle(e.target.value)}
-              placeholder="Movie title..."
-              className="h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm"
-            />
-            <input
-              type="password"
-              value={omdbKey}
-              onChange={(e) => setOmdbKey(e.target.value)}
-              placeholder="Optional OMDb API key..."
-              className="h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm"
+              value={wikiTitle}
+              onChange={(e) => setWikiTitle(e.target.value)}
+              placeholder="Film Wikipedia title (e.g. Parasite (2019 film))..."
+              className="sm:col-span-2 h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm"
             />
             <button
               type="submit"
-              disabled={omdbLoading}
-              className="h-10 px-4 rounded-lg bg-slate-900 dark:bg-blue-600 text-white text-xs font-medium hover:opacity-90 disabled:opacity-50"
+              disabled={wikiLoading || !isOnline}
+              className="h-10 px-4 rounded-lg bg-slate-900 dark:bg-blue-600 text-white text-xs font-medium hover:opacity-90 disabled:opacity-50 inline-flex items-center justify-center gap-1.5"
             >
-              {omdbLoading ? 'Querying OMDb...' : 'Fetch Live Ratings'}
+              {!isOnline && <WifiOff className="w-3.5 h-3.5" aria-hidden="true" />}
+              {wikiLoading ? 'Querying Wikipedia...' : isOnline ? 'Fetch Public Summary' : 'Offline Mode'}
             </button>
           </form>
-          {omdbError && (
+          {wikiError && (
             <div className="text-xs text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-lg p-2.5">
-              {omdbError}
+              {wikiError}
             </div>
           )}
-          {omdbResult && (
+          {wikiResult && (
             <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3 space-y-1.5 text-xs">
-              <div className="font-semibold text-sm text-slate-900 dark:text-white">
-                {omdbResult.title} ({omdbResult.year}) · {omdbResult.rated} · {omdbResult.runtime}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="font-semibold text-sm text-slate-900 dark:text-white">
+                  {wikiResult.title}
+                </div>
+                <a
+                  href={wikiResult.canonicalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-600 dark:text-blue-400 hover:underline font-medium"
+                >
+                  Open Wikipedia Entry
+                </a>
               </div>
-              <div className="text-slate-600 dark:text-slate-300">Director: {omdbResult.director} · {omdbResult.genre}</div>
-              <div className="flex flex-wrap gap-3 font-mono tabular-nums text-slate-800 dark:text-slate-100 pt-1">
-                <span>IMDb: {omdbResult.imdbRating}</span>
-                {omdbResult.ratings.map((rt) => (
-                  <span key={rt.Source}>{rt.Source}: {rt.Value}</span>
-                ))}
-              </div>
-              <p className="text-slate-600 dark:text-slate-400">{omdbResult.plot}</p>
+              <div className="text-slate-500 dark:text-slate-400">{wikiResult.description}</div>
+              <p className="text-slate-700 dark:text-slate-300 leading-relaxed">{wikiResult.extract}</p>
             </div>
           )}
         </section>
@@ -505,9 +514,15 @@ const TvWorkbench: React.FC<ToolComponentProps> = ({tool}) => {
     });
   }, [key, tvShows, genre, mood, language, minYear, maxYear, minEp, maxEp, anchorTvId]);
 
+  const isOnline = useOnlineStatus();
+
   const handleTvMazeSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!liveQuery.trim()) return;
+    if (!isOnline) {
+      setLiveError('You are currently offline. Internet access is required for live TVmaze lookups.');
+      return;
+    }
     setLiveError('');
     setLiveLoading(true);
     try {
@@ -651,6 +666,10 @@ const TvWorkbench: React.FC<ToolComponentProps> = ({tool}) => {
 
       {/* Live TVmaze Public Search */}
       <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3">
+        <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+          <span>Optional online TVmaze public catalogue lookup (zero API key required)</span>
+          <span>{isOnline ? 'Internet required · Online' : 'Internet required · Offline'}</span>
+        </div>
         <form onSubmit={handleTvMazeSearch} className="flex flex-col sm:flex-row gap-2.5">
           <input
             type="search"
@@ -661,11 +680,11 @@ const TvWorkbench: React.FC<ToolComponentProps> = ({tool}) => {
           />
           <button
             type="submit"
-            disabled={liveLoading}
+            disabled={liveLoading || !isOnline}
             className="h-10 px-4 rounded-lg bg-slate-900 dark:bg-blue-600 text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 hover:opacity-90 disabled:opacity-50 whitespace-nowrap"
           >
-            <Globe className="w-3.5 h-3.5" aria-hidden="true" />
-            {liveLoading ? 'Searching TVmaze...' : 'Search Live TVmaze'}
+            {isOnline ? <Globe className="w-3.5 h-3.5" aria-hidden="true" /> : <WifiOff className="w-3.5 h-3.5" aria-hidden="true" />}
+            {liveLoading ? 'Searching TVmaze...' : isOnline ? 'Search Live TVmaze' : 'Offline Mode'}
           </button>
         </form>
         {liveError && (

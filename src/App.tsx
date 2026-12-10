@@ -67,7 +67,19 @@ const AppShell: React.FC = () => {
       nextHash = `#tab=${encodeURIComponent(tab)}`;
     }
     if (window.location.hash !== nextHash) {
-      window.history.pushState(null, '', nextHash || window.location.pathname + window.location.search);
+      try {
+        if (typeof window.history?.pushState === 'function') {
+          window.history.pushState(null, '', nextHash || window.location.pathname + window.location.search);
+        } else {
+          window.location.hash = nextHash;
+        }
+      } catch {
+        try {
+          window.location.hash = nextHash;
+        } catch {
+          // Ignore restricted history mutations inside embedded WebViews
+        }
+      }
     }
   }, []);
 
@@ -120,7 +132,7 @@ const AppShell: React.FC = () => {
         <MobileHeader onSelectTab={handleSelectTab} />
 
         <main
-          className={`flex-1 px-4 sm:px-6 lg:px-8 py-5 sm:py-7 pb-24 md:pb-10 ${
+          className={`flex-1 px-4 sm:px-6 lg:px-8 py-5 sm:py-7 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-10 ${
             settings.oneHandedMode ? 'pt-12 sm:pt-8' : ''
           }`}
         >

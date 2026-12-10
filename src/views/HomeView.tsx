@@ -69,7 +69,7 @@ export const HomeView: React.FC<HomeViewProps> = ({onOpenTool, onSelectSuite, on
               <span aria-hidden="true">·</span>
               <span className="tabular-nums">{SUITES.length} Suites</span>
               <span aria-hidden="true">·</span>
-              <span className="tabular-nums">{ALL_TOOLS.length} Specialized Tool Suites & Engines</span>
+              <span className="tabular-nums">{ALL_TOOLS.length} Tools · Zero API Keys</span>
               <span aria-hidden="true">·</span>
               <span className="inline-flex items-center gap-1">
                 {isOnline ? (
@@ -88,6 +88,9 @@ export const HomeView: React.FC<HomeViewProps> = ({onOpenTool, onSelectSuite, on
             <h1 className="mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
               {ui.home.heroTitle}
             </h1>
+            <p className="mt-1.5 text-[11px] font-medium tracking-[0.14em] uppercase text-slate-400 dark:text-slate-500">
+              DEVELOPED BY PRAKALP STUDIOS
+            </p>
           </div>
 
           <div className="flex items-center gap-2">
@@ -258,7 +261,13 @@ export const HomeView: React.FC<HomeViewProps> = ({onOpenTool, onSelectSuite, on
 
       {/* Quiet Footer Action Bar */}
       <footer className="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
-        <span>EVERYTHING · Local-first utility workbench</span>
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+          <span>EVERYTHING · Local-first utility workbench</span>
+          <span aria-hidden="true">·</span>
+          <span className="text-[11px] font-medium tracking-[0.12em] uppercase text-slate-400 dark:text-slate-500">
+            DEVELOPED BY PRAKALP STUDIOS
+          </span>
+        </div>
         <div className="flex items-center gap-4">
           <button
             type="button"

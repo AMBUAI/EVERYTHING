@@ -16,7 +16,6 @@ import {useOnlineStatus} from '../../hooks/useOnlineStatus';
 import {getUiStrings} from '../../i18n/uiStrings';
 import {ALL_TOOLS} from '../../registry/toolsRegistry';
 import {useApp} from '../../storage/settingsContext';
-import {PWAInstallButton} from '../ui/PWAInstallButton';
 
 export type NavTab = 'home' | 'all' | 'categories' | 'favorites' | 'history' | 'settings' | 'tracker';
 
@@ -95,8 +94,8 @@ export const Sidebar: React.FC<SidebarProps> = ({activeTab, onSelectTab}) => {
         })}
       </nav>
 
-      {/* Footer status & PWA Install */}
-      <div className="p-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+      {/* Footer status */}
+      <div className="p-4 border-t border-slate-200 dark:border-slate-800 space-y-2">
         <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
           <span className="inline-flex items-center gap-1.5">
             {isOnline ? (
@@ -112,7 +111,9 @@ export const Sidebar: React.FC<SidebarProps> = ({activeTab, onSelectTab}) => {
             )}
           </span>
         </div>
-        <PWAInstallButton />
+        <p className="text-[10px] font-medium tracking-[0.12em] uppercase text-slate-400 dark:text-slate-500">
+          DEVELOPED BY PRAKALP STUDIOS
+        </p>
       </div>
     </aside>
   );

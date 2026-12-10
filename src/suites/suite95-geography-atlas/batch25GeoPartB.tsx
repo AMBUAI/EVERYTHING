@@ -1,5 +1,6 @@
 import React, {useMemo, useState} from 'react';
-import {Activity, CheckCircle2, Download, ExternalLink, RotateCcw} from 'lucide-react';
+import {Activity, CheckCircle2, Download, ExternalLink, RotateCcw, WifiOff} from 'lucide-react';
+import {useOnlineStatus} from '../../hooks/useOnlineStatus';
 import {GenericCrudRegister, MiniBarSvgChart, SuiteNotice, useLocalKindStore} from '../../utils/batch16Shared';
 import {buildCsv, todayYmd} from '../../utils/batch14Shared';
 import {downloadBlob, downloadText, type ToolComponentProps} from '../../utils/toolHelpers';
@@ -41,11 +42,16 @@ interface GeoNoteRecord {
 }
 
 const EarthquakesGeographyTool: React.FC = () => {
+  const isOnline = useOnlineStatus();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [quakes, setQuakes] = useState<UsgsQuakeFeature[]>([]);
 
   const loadUsgs = async () => {
+    if (!isOnline) {
+      setError('You are currently offline. Internet connectivity is required for the live USGS feed; seismic belt references remain visible below.');
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
@@ -62,21 +68,22 @@ const EarthquakesGeographyTool: React.FC = () => {
     <div className="max-w-5xl mx-auto space-y-4 text-xs">
       <SuiteNotice
         tone="blue"
-        text="Includes offline tectonic seismic-belt reference plus optional live M2.5+ past-24h feed from the U.S. Geological Survey (USGS) Public Domain GeoJSON API."
+        text="Includes offline tectonic seismic-belt reference plus optional live M2.5+ past-24h feed from the U.S. Geological Survey (USGS) Public Domain GeoJSON API (no API key required)."
       />
       <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-base font-bold text-slate-900 dark:text-white">Earthquakes Geography Explorer</h2>
-            <p className="text-slate-500">Global seismic belts & live USGS earthquake feed when connected.</p>
+            <p className="text-slate-500">Global seismic belts &amp; live USGS earthquake feed ({isOnline ? 'Online' : 'Offline — internet required for live feed'}).</p>
           </div>
           <button
             type="button"
-            disabled={loading}
+            disabled={loading || !isOnline}
             onClick={() => void loadUsgs()}
-            className="h-9 px-3 rounded-lg bg-blue-600 text-white font-semibold inline-flex items-center gap-1.5 disabled:opacity-60"
+            className="h-9 px-3 rounded-lg bg-blue-600 text-white font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
           >
-            <Activity className="w-3.5 h-3.5" /> {loading ? 'Loading USGS...' : 'Fetch Live USGS Earthquakes'}
+            {isOnline ? <Activity className="w-3.5 h-3.5" /> : <WifiOff className="w-3.5 h-3.5" />}
+            {loading ? 'Loading USGS...' : isOnline ? 'Fetch Live USGS Earthquakes' : 'Offline Mode'}
           </button>
         </div>
 

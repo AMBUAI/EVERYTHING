@@ -108,6 +108,8 @@ export const TrackerView: React.FC<TrackerViewProps> = ({onOpenTool}) => {
           <option value="batch-23">Batch 23 (Tools 2201–2300)</option>
           <option value="batch-24">Batch 24 (Tools 2301–2400)</option>
           <option value="batch-25">Batch 25 (Tools 2401–2500)</option>
+          <option value="batch-26">Batch 26 (Tools 2501–2550)</option>
+          <option value="batch-27">Batch 27 (Tool 2551 — LEGENDS)</option>
           {SUITES.map((s) => (
             <option key={s.id} value={s.id}>
               {String(s.number).padStart(2, '0')}. {s.name}

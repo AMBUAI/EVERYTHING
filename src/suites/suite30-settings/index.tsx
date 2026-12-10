@@ -395,9 +395,10 @@ export const SettingsWorkspace: React.FC<{
           <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 font-mono space-y-1.5">
             <h3 className="text-sm font-bold font-sans">Privacy Center, Dataset Versions &amp; Capability Audit</h3>
             <div>Privacy Guarantee: Zero background telemetry or analytics. All offline tools run exclusively in your browser.</div>
-            <div>Offline Datasets: <strong>CODATA 2022</strong> · <strong>IUPAC 118 Elements</strong> · <strong>ISO 3166/4217</strong> · <strong>NIST Conversion Factors (v1.0.0)</strong></div>
+            <div>Zero-API-Key Rule: No user-provided API keys, paid API subscriptions, or mandatory cloud accounts are required across any of the {SUITES.length} suites. Optional online lookups use keyless public APIs only when connected.</div>
+            <div>Offline Datasets: <strong>CODATA 2022</strong> · <strong>IUPAC 118 Elements</strong> · <strong>ISO 3166/4217</strong> · <strong>NIST Conversion Factors</strong> · <strong>Curated World Atlas &amp; LEGENDS Catalog (v1.0.0)</strong></div>
             <div>Web Crypto AES-GCM: <strong>{String(Boolean(window.crypto?.subtle))}</strong> · IndexedDB: <strong>{String('indexedDB' in window)}</strong> · Camera: <strong>{String(Boolean(navigator.mediaDevices?.getUserMedia))}</strong> · Speech: <strong>{String('speechSynthesis' in window)}</strong></div>
-            <div>Registered Modules: <strong>{ALL_TOOLS.length}</strong> · App Version: <strong>v1.0.0</strong></div>
+            <div>Registered Suites: <strong>{SUITES.length}</strong> · Registered Modules: <strong>{ALL_TOOLS.length}</strong> · App Version: <strong>v1.0.0</strong></div>
           </div>
         </div>
       )}
@@ -408,8 +409,8 @@ export const SettingsWorkspace: React.FC<{
             {(() => {
               const steps = [
                 {
-                  title: '1. Offline-First 30-Suite Workbench',
-                  body: `Browse ${ALL_TOOLS.length} utility modules across Calculators, PDFs, Media, Security Vault, Finance, Engineering, and Reference datasets—running locally in your browser.`,
+                  title: `1. Offline-First ${SUITES.length}-Suite Workbench`,
+                  body: `Browse ${ALL_TOOLS.length} utility modules across Calculators, PDFs, Media, Security Vault, Finance, Engineering, Geography, Colour Science, LEGENDS, and Reference datasets—running locally with zero user API keys required.`,
                 },
                 {
                   title: '2. Quick Search & Tool Reset',
@@ -457,8 +458,8 @@ export const SettingsWorkspace: React.FC<{
                 <button type="button" onClick={exportBugReport} className="px-3 py-1.5 rounded bg-blue-600 text-white font-medium">Export Bug Report (.md)</button>
               </div>
               <ul className="list-disc pl-5 space-y-1 text-slate-600 dark:text-slate-300">
-                <li><strong>v1.0.0:</strong> Full 30-suite offline-first utility workbench with 14 IndexedDB stores &amp; AES-256-GCM backup encryption.</li>
-                <li><strong>Capabilities:</strong> Client-side PDF editing, Canvas image/video studio, Web Audio studio, Web Crypto vault &amp; TOTP, Sudoku &amp; engineering suites.</li>
+                <li><strong>v1.0.0:</strong> Full {SUITES.length}-suite ({ALL_TOOLS.length}-tool) offline-first utility workbench with 14 IndexedDB stores, AES-256-GCM backup encryption, and zero required API keys.</li>
+                <li><strong>Capabilities:</strong> Client-side PDF editing, Canvas image/video studio, Web Audio studio, Web Crypto vault &amp; TOTP, CAD/engineering suites, interactive geography, colour science, and the LEGENDS encyclopedia.</li>
               </ul>
             </div>
             <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-2">

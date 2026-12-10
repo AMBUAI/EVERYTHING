@@ -1,0 +1,8 @@
+{
+  "appId": "com.prakalpstudios.everything",
+  "appName": "EVERYTHING",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": true
+  }
+}

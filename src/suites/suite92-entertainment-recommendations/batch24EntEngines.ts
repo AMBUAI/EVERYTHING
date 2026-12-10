@@ -560,43 +560,55 @@ export async function searchTvMazeLive(query: string): Promise<LiveTvMazeShow[]>
   }
 }
 
-export interface LiveOmdbRatingResult {
+export interface LiveWikipediaFilmSummary {
   title: string;
-  year: string;
-  rated: string;
-  runtime: string;
-  genre: string;
-  director: string;
-  plot: string;
-  awards: string;
-  ratings: Array<{Source: string; Value: string}>;
-  imdbRating: string;
+  description: string;
+  extract: string;
+  canonicalUrl: string;
 }
 
-export async function fetchOmdbByTitleLive(title: string, apiKey: string): Promise<LiveOmdbRatingResult> {
-  const cleanKey = apiKey.trim();
-  if (!cleanKey) throw new Error('Enter your optional OMDb API key to query live IMDb/Rotten Tomatoes/Metacritic ratings.');
+export async function fetchWikipediaFilmSummaryLive(
+  title: string,
+  isOnline = typeof navigator !== 'undefined' ? navigator.onLine : true
+): Promise<LiveWikipediaFilmSummary> {
+  if (!isOnline) {
+    throw new Error('Internet connection required. You are currently offline; verified award citations remain visible below.');
+  }
+  const cleanTitle = title.trim();
+  if (!cleanTitle) {
+    throw new Error('Enter a film title to query Wikipedia public summaries.');
+  }
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 9000);
   try {
-    const url = `https://www.omdbapi.com/?t=${encodeURIComponent(title.trim())}&apikey=${encodeURIComponent(cleanKey)}`;
-    const resp = await fetch(url, {signal: ctrl.signal});
-    if (!resp.ok) throw new Error(`OMDb responded ${resp.status}`);
-    const data = await resp.json();
-    if (data.Response === 'False') {
-      throw new Error(String(data.Error || 'Title not found on OMDb.'));
+    const slug = encodeURIComponent(cleanTitle.replace(/\s+/g, '_'));
+    const url = `https://en.wikipedia.org/api/rest_v1/page/summary/${slug}`;
+    const resp = await fetch(url, {headers: {Accept: 'application/json'}, signal: ctrl.signal});
+    if (!resp.ok) {
+      throw new Error(`Wikipedia REST lookup returned HTTP ${resp.status}. Try exact film title.`);
+    }
+    const data = (await resp.json()) as {
+      title?: string;
+      description?: string;
+      extract?: string;
+      content_urls?: {desktop?: {page?: string}};
+    };
+    if (!data.extract) {
+      throw new Error('Wikipedia returned an empty film summary record.');
+    }
+    const desktopUrl = data.content_urls?.desktop?.page || `https://en.wikipedia.org/wiki/${slug}`;
+    let safeCanonical = `https://en.wikipedia.org/wiki/${slug}`;
+    try {
+      const parsed = new URL(desktopUrl);
+      if (parsed.protocol === 'https:') safeCanonical = parsed.toString();
+    } catch {
+      // Fallback already set cleanly
     }
     return {
-      title: String(data.Title || title),
-      year: String(data.Year || ''),
-      rated: String(data.Rated || 'N/A'),
-      runtime: String(data.Runtime || 'N/A'),
-      genre: String(data.Genre || ''),
-      director: String(data.Director || ''),
-      plot: String(data.Plot || ''),
-      awards: String(data.Awards || 'None recorded'),
-      ratings: Array.isArray(data.Ratings) ? data.Ratings : [],
-      imdbRating: String(data.imdbRating || 'N/A'),
+      title: String(data.title || cleanTitle),
+      description: String(data.description || 'Film summary'),
+      extract: String(data.extract),
+      canonicalUrl: safeCanonical,
     };
   } finally {
     clearTimeout(timer);

@@ -13,7 +13,6 @@ import {
 import {useOnlineStatus} from '../../hooks/useOnlineStatus';
 import {getUiStrings} from '../../i18n/uiStrings';
 import {useApp} from '../../storage/settingsContext';
-import {PWAInstallButton} from '../ui/PWAInstallButton';
 import type {NavTab} from './Sidebar';
 
 interface MobileNavProps {
@@ -27,7 +26,7 @@ export const MobileHeader: React.FC<{onSelectTab: (tab: NavTab) => void}> = ({on
   const ui = getUiStrings(settings.language);
 
   return (
-    <header className="md:hidden sticky top-0 z-30 h-12 px-4 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md flex items-center justify-between gap-3">
+    <header className="md:hidden sticky top-0 z-30 min-h-[calc(3rem+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] px-4 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md flex items-center justify-between gap-3">
       <button
         type="button"
         onClick={() => onSelectTab('home')}
@@ -43,7 +42,6 @@ export const MobileHeader: React.FC<{onSelectTab: (tab: NavTab) => void}> = ({on
             <span>{ui.status.offlineShort}</span>
           </span>
         )}
-        <PWAInstallButton compact />
         <button
           type="button"
           onClick={() => updateSettings({theme: resolvedDark ? 'light' : 'dark'})}
@@ -72,7 +70,7 @@ export const MobileBottomNav: React.FC<MobileNavProps> = ({activeTab, onSelectTa
 
   return (
     <nav
-      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 pb-safe"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 pb-safe pl-safe pr-safe"
       aria-label="Mobile navigation"
     >
       <div className="grid grid-cols-6 items-center h-14">

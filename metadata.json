@@ -1,6 +1,6 @@
 {
   "name": "EVERYTHING",
-  "description": "An all-in-one offline-first utility workbench and Android-friendly PWA uniting 95 specialized tool suites across math, conversions, documents, media, security, finance, engineering, entertainment, anatomy, military history, and geography.",
+  "description": "An all-in-one offline-first, zero-API-key utility workbench and Android-friendly PWA uniting 97 specialized tool suites across math, conversions, documents, media, security, finance, engineering, entertainment, anatomy, military history, geography, colour science, and the LEGENDS encyclopedia.",
   "requestFramePermissions": [
     "camera",
     "microphone"

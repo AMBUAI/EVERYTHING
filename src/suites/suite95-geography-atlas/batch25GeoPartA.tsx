@@ -1,5 +1,6 @@
 import React, {useMemo, useState} from 'react';
-import {Download, Globe, RotateCcw, ZoomIn, ZoomOut} from 'lucide-react';
+import {Download, Globe, RotateCcw, WifiOff, ZoomIn, ZoomOut} from 'lucide-react';
+import {useOnlineStatus} from '../../hooks/useOnlineStatus';
 import {MiniBarSvgChart, SuiteNotice} from '../../utils/batch16Shared';
 import {buildCsv, todayYmd} from '../../utils/batch14Shared';
 import {downloadText, type ToolComponentProps} from '../../utils/toolHelpers';
@@ -99,6 +100,7 @@ const PhysicalFeaturePanel: React.FC<{
 };
 
 const InteractiveAtlasTool: React.FC<{allowOnlineLookup?: boolean}> = ({allowOnlineLookup = true}) => {
+  const isOnline = useOnlineStatus();
   const [selected, setSelected] = useState<CountryEntry>(COUNTRIES[0]);
   const [zoom, setZoom] = useState(1);
   const [continentFilter, setContinentFilter] = useState('');
@@ -107,6 +109,10 @@ const InteractiveAtlasTool: React.FC<{allowOnlineLookup?: boolean}> = ({allowOnl
   const [liveResults, setLiveResults] = useState<LiveRestCountry[]>([]);
 
   const handleFetchLive = async (countryName: string) => {
+    if (!isOnline) {
+      setLiveError('Offline mode: internet connectivity is required for REST Countries lookups.');
+      return;
+    }
     setLiveLoading(true);
     setLiveError(null);
     try {
@@ -190,11 +196,16 @@ const InteractiveAtlasTool: React.FC<{allowOnlineLookup?: boolean}> = ({allowOnl
               <div className="pt-1 flex flex-wrap items-center gap-2">
                 <button
                   type="button"
-                  disabled={liveLoading}
+                  disabled={liveLoading || !isOnline}
                   onClick={() => void handleFetchLive(selected.name)}
-                  className="h-8 px-3 rounded-lg bg-blue-600 text-white font-semibold inline-flex items-center gap-1.5 disabled:opacity-60"
+                  className="h-8 px-3 rounded-lg bg-blue-600 text-white font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
                 >
-                  <Globe className="w-3.5 h-3.5" /> {liveLoading ? 'Fetching live REST Countries...' : 'Fetch Live REST Countries Details'}
+                  {isOnline ? <Globe className="w-3.5 h-3.5" /> : <WifiOff className="w-3.5 h-3.5" />}
+                  {liveLoading
+                    ? 'Fetching live REST Countries...'
+                    : isOnline
+                      ? 'Fetch Live REST Countries Details (Internet)'
+                      : 'Offline — Live Lookup Unavailable'}
                 </button>
                 {liveError && <span className="text-amber-700 dark:text-amber-300">{liveError}</span>}
               </div>
@@ -217,6 +228,7 @@ const InteractiveAtlasTool: React.FC<{allowOnlineLookup?: boolean}> = ({allowOnl
 };
 
 const CountryExplorerTool: React.FC = () => {
+  const isOnline = useOnlineStatus();
   const [search, setSearch] = useState('');
   const [onlineQuery, setOnlineQuery] = useState('');
   const [liveRows, setLiveRows] = useState<LiveRestCountry[]>([]);
@@ -231,7 +243,10 @@ const CountryExplorerTool: React.FC = () => {
   return (
     <div className="max-w-5xl mx-auto space-y-4 text-xs">
       <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3">
-        <h2 className="text-base font-bold text-slate-900 dark:text-white">Country Explorer (Verified Offline & Optional REST Countries API)</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-base font-bold text-slate-900 dark:text-white">Country Explorer (Verified Offline &amp; Optional REST Countries API)</h2>
+          <span className="text-[11px] text-slate-500">{isOnline ? 'Online · Live lookup ready' : 'Offline · Verified dataset active'}</span>
+        </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <input
             type="search"
@@ -244,6 +259,10 @@ const CountryExplorerTool: React.FC = () => {
             onSubmit={async (e) => {
               e.preventDefault();
               if (!onlineQuery.trim()) return;
+              if (!isOnline) {
+                setLiveMsg('You are currently offline. Internet access is required for REST Countries lookups.');
+                return;
+              }
               setLoading(true);
               setLiveMsg(null);
               try {
@@ -264,8 +283,9 @@ const CountryExplorerTool: React.FC = () => {
               placeholder="Live REST Countries search (any UN state)..."
               className="flex-1 h-9 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
             />
-            <button type="submit" disabled={loading} className="h-9 px-3 rounded-lg bg-blue-600 text-white font-semibold shrink-0">
-              {loading ? '...' : 'Online Lookup'}
+            <button type="submit" disabled={loading || !isOnline} className="h-9 px-3 rounded-lg bg-blue-600 text-white font-semibold shrink-0 disabled:opacity-50 inline-flex items-center gap-1">
+              {!isOnline && <WifiOff className="w-3.5 h-3.5" />}
+              {loading ? '...' : isOnline ? 'Online Lookup' : 'Offline'}
             </button>
           </form>
         </div>

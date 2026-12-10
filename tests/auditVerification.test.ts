@@ -112,3 +112,37 @@ test('Server network guard blocks private, mapped, bracketed IPv6, and non-HTTP 
   assert.equal(allowed.hostname, '1.1.1.1');
   assert.deepEqual(allowed.resolvedIps, ['1.1.1.1']);
 });
+
+test('Global EVERYTHING Rule: zero user-provided API key inputs or mandatory paid endpoints across all 97 suites', () => {
+  const forbiddenPatterns = [
+    /omdbapi\.com/i,
+    /Optional OMDb API key/i,
+    /Enter your.*API key/i,
+    /GEMINI_API_KEY/,
+    /OPENAI_API_KEY/i,
+  ];
+
+  const walk = (dir: string): string[] => {
+    const out: string[] = [];
+    for (const entry of fs.readdirSync(dir)) {
+      const full = path.join(dir, entry);
+      if (fs.statSync(full).isDirectory()) {
+        out.push(...walk(full));
+      } else if (full.endsWith('.ts') || full.endsWith('.tsx')) {
+        out.push(full);
+      }
+    }
+    return out;
+  };
+
+  for (const file of walk(path.resolve('src'))) {
+    const content = fs.readFileSync(file, 'utf8');
+    for (const pattern of forbiddenPatterns) {
+      assert.equal(
+        pattern.test(content),
+        false,
+        `Forbidden API-key pattern ${pattern} found in ${file}`
+      );
+    }
+  }
+});
